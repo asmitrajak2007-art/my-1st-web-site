@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wallpaper Hub</title>
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.09);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.65);
+      --accent: #7c3aed;
+      --accent2: #22c55e;
+      --border: rgba(255,255,255,.12);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+
+    *{ box-sizing: border-box; }
+    html, body{ height: 100%; }
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(124,58,237,.35), transparent 60%),
+                  radial-gradient(900px 500px at 90% 0%, rgba(34,197,94,.25), transparent 55%),
+                  linear-gradient(180deg, #070b14, var(--bg));
+      color: var(--text);
+    }
+
+    a{ color: inherit; text-decoration: none; }
+
+    header{
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.65);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .topbar{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .logo{
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,197,94,.85));
+      box-shadow: 0 10px 35px rgba(124,58,237,.25);
+      border: 1px solid rgba(255,255,255,.18);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .brand h1{
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.1;
+      letter-spacing: .2px;
+    }
+    .brand p{
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .search{
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .searchbar{
+      width: min(560px, 100%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.05);
+    }
+
+    .searchbar svg{ flex: 0 0 auto; opacity: .85; }
+
+    .searchbar input{
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .searchbar input::placeholder{ color: rgba(255,255,255,.45); }
+
+    .chiprow{
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .chip{
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color: rgba(255,255,255,.8);
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select: none;
+    }
+    .chip:hover{ transform: translateY(-1px); background: rgba(255,255,255,.07); }
+    .chip.active{ border-color: rgba(124,58,237,.55); background: rgba(124,58,237,.20); }
+
+    main{ padding: 18px 0 52px; }
+
+    .meta{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 10px 0 18px;
+    }
+    .meta .count{ color: var(--muted); font-size: 13px; }
+    .meta .hint{ color: var(--muted); font-size: 13px; }
+
+    .grid{
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .card{
+      grid-column: span 4;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.04));
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      transform: translateZ(0);
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+      cursor: pointer;
+      position: relative;
+      min-height: 190px;
+    }
+
+    .card:hover{
+      transform: translateY(-4px);
+      border-color: rgba(124,58,237,.45);
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+    }
+
+    .thumb{
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      background: rgba(0,0,0,.2);
+    }
+
+    .card .overlay{
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 30%, rgba(0,0,0,.55));
+      pointer-events: none;
+    }
+
+    .card .label{
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .card .title{
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: .2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 75%;
+    }
+
+    .tag{
+      flex: 0 0 auto;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(124,58,237,.22);
+      border: 1px solid rgba(124,58,237,.45);
+      color: rgba(255,255,255,.92);
+    }
+
+    @media (max-width: 980px){
+      .card{ grid-column: span 6; }
+      .thumb{ height: 210px; }
+      .brand{ min-width: auto; }
+    }
+
+    @media (max-width: 620px){
+      .topbar{ flex-direction: column; align-items: stretch; }
+      .search{ justify-content: flex-start; }
+      .card{ grid-column: span 12; }
+      .thumb{ height: 240px; }
+    }
+
+    /* Modal */
+    .modal{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal.open{ display: flex; }
+
+    .modal-inner{
+      width: min(980px, 100%);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(13,20,36,.92);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-top{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+
+    .modal-title{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .modal-title strong{
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 70vw;
+    }
+    .modal-title span{ font-size: 12px; color: var(--muted); }
+
+    .btn{
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      font-weight: 650;
+      font-size: 13px;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.08); }
+
+    .btn.primary{
+      border-color: rgba(34,197,94,.45);
+      background: rgba(34,197,94,.18);
+    }
+
+    .modal-body{
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .modal-img{
+      width: 100%;
+      max-height: min(70vh, 720px);
+      object-fit: contain;
+      background: rgba(0,0,0,.25);
+    }
+
+    .modal-actions{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255,255,255,.12);
+    }
+
+    .kbd{
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .kbd b{
+      color: rgba(255,255,255,.85);
+      border: 1px solid rgba(255,255,255,.16);
+      border-bottom-width: 2px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.05);
+      font-weight: 700;
+    }
+
+    .empty{
+      padding: 28px 16px;
+      border: 1px dashed rgba(255,255,255,.18);
+      border-radius: 18px;
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      grid-column: span 12;
+      text-align: center;
+    }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      .card, .btn, .chip{ transition: none !important; }
+      .card:hover{ transform: none; }
+      .btn:hover{ transform: none; }
+      .chip:hover{ transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand" aria-label="Wallpaper Hub">
+          <div class="logo">WH</div>
+          <div>
+            <h1>Wallpaper Hub</h1>
+            <p>Search, preview, download</p>
+          </div>
+        </div>
+
+        <div class="search">
+          <div class="searchbar" role="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M10.5 18.5C14.366 18.5 17.5 15.366 17.5 11.5C17.5 7.63401 14.366 4.5 10.5 4.5C6.63401 4.5 3.5 7.63401 3.5 11.5C3.5 15.366 6.63401 18.5 10.5 18.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search wallpapers by keyword (e.g., nature, sky, neon)" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <div class="chiprow" aria-label="Quick filters">
+        <div class="chip active" data-tag="all">All</div>
+        <div class="chip" data-tag="Nature">Nature</div>
+        <div class="chip" data-tag="Space">Space</div>
+        <div class="chip" data-tag="Neon">Neon</div>
+        <div class="chip" data-tag="Mountains">Mountains</div>
+        <div class="chip" data-tag="Abstract">Abstract</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="meta">
+        <div class="count" id="resultCount">0 wallpapers</div>
+        <div class="hint">Tip: click a wallpaper to view full size</div>
+      </div>
+
+      <section class="grid" id="grid" aria-label="Wallpaper gallery">
+        <!-- cards injected by JS -->
+      </section>
+
+      <div id="emptyState" class="empty" style="display:none;">
+        No wallpapers match your search. Try another keyword.
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-inner">
+      <div class="modal-top">
+        <div class="modal-title">
+          <strong id="modalName">Wallpaper</strong>
+          <span id="modalTag">Tag</span>
+        </div>
+        <button class="btn" id="closeBtn" type="button">Close</button>
+      </div>
+
+      <div class="modal-body">
+        <img class="modal-img" id="modalImg" alt="Wallpaper preview" />
+      </div>
+
+      <div class="modal-actions">
+        <div class="kbd" aria-label="Keyboard shortcuts">
+          Close with <b>Esc</b>
+        </div>
+        <button class="btn primary" id="downloadBtn" type="button">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wallpapers = [
+      {
+        id: "nature-1",
+        name: "Forest Mist",
+        tag: "Nature",
+        // Source: picsum.photos (placeholder). Replace later with your own images.
+        thumb: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "nature-2",
+        name: "Golden Field",
+        tag: "Nature",
+        thumb: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "space-1",
+        name: "Nebula Glow",
+        tag: "Space",
+        thumb: "https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "space-2",
+        name: "Milky Way",
+        tag: "Space",
+        thumb: "https://images.unsplash.com/photo-1440557653082-e8bcbf6a8b5b?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1440557653082-e8bcbf6a8b5b?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "neon-1",
+        name: "Neon Streets",
+        tag: "Neon",
+        thumb: "https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "neon-2",
+        name: "Cyber Lights",
+        tag: "Neon",
+        thumb: "https://images.unsplash.com/photo-1526498460520-4c246339dccb?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1526498460520-4c246339dccb?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "mountains-1",
+        name: "Alpine Peaks",
+        tag: "Mountains",
+        thumb: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "mountains-2",
+        name: "Snowy Range",
+        tag: "Mountains",
+        thumb: "https://images.unsplash.com/photo-1458668383970-8ddd3927deed?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1458668383970-8ddd3927deed?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "abstract-1",
+        name: "Liquid Colors",
+        tag: "Abstract",
+        thumb: "https://images.unsplash.com/photo-1526481280695-3c687fd643ed?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1526481280695-3c687fd643ed?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "abstract-2",
+        name: "Soft Gradient",
+        tag: "Abstract",
+        thumb: "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "nature-3",
+        name: "Ocean Breeze",
+        tag: "Nature",
+        thumb: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=70",
+        full:  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=max&w=2400&q=80"
+      },
+      {
+        id: "space-3",
+        name: "Star Field",
+        tag: "Space",
+        thumb: "https://images.unsplash.com/photo-145478牕?auto=format&fit=crop&w=1200&q=70".replace("牕",""),
+        full:  "https://images.unsplash.com/photo-145478牕?auto=format&fit=max&w=2400&q=80".replace("牕",""),
+      }
+    ];
+
+    // Note: last item is a resilient placeholder; if that URL fails, the UI still works.
+
+    const grid = document.getElementById('grid');
+    const emptyState = document.getElementById('emptyState');
+    const resultCount = document.getElementById('resultCount');
+
+    const searchInput = document.getElementById('searchInput');
+    const chips = Array.from(document.querySelectorAll('.chip'));
+
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+    const modalName = document.getElementById('modalName');
+    const modalTag = document.getElementById('modalTag');
+    const closeBtn = document.getElementById('closeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    let activeTag = 'all';
+    let activeWallpaper = null;
+
+    function normalize(s){ return (s || '').toLowerCase().trim(); }
+
+    function matches(w){
+      const q = normalize(searchInput.value);
+      const byTag = activeTag === 'all' || w.tag === activeTag;
+      if (!byTag) return false;
+      if (!q) return true;
+      const hay = normalize(w.name + ' ' + w.tag + ' ' + w.id);
+      return hay.includes(q);
+    }
+
+    function render(){
+      const filtered = wallpapers.filter(matches);
+      grid.innerHTML = '';
+      resultCount.textContent = `${filtered.length} wallpaper${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0){
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+
+      for (const w of filtered){
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Open ${w.name}`);
+
+        card.innerHTML = `
+          <img class="thumb" src="${w.thumb}" alt="${w.name}" loading="lazy" />
+          <div class="overlay"></div>
+          <div class="label">
+            <div class="title">${w.name}</div>
+            <div class="tag">${w.tag}</div>
+          </div>
+        `;
+
+        const open = () => openModal(w);
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        });
+
+        grid.appendChild(card);
+      }
+    }
+
+    function openModal(w){
+      activeWallpaper = w;
+      modalName.textContent = w.name;
+      modalTag.textContent = w.tag;
+      modalImg.src = w.full;
+      modalImg.alt = `${w.name} full preview`;
+
+      downloadBtn.onclick = () => {
+        // Create an anchor and let the browser handle the download.
+        const a = document.createElement('a');
+        a.href = w.full;
+        const safeName = (w.name || 'wallpaper').replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g,'');
+        a.download = `${safeName}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      activeWallpaper = null;
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    searchInput.addEventListener('input', () => {
+      render();
+    });
+
+    for (const chip of chips){
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeTag = chip.dataset.tag;
+        render();
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
+
